@@ -4,11 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - '**.kt'
-      - '**.kts'
-      - '**.xml'
-      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
