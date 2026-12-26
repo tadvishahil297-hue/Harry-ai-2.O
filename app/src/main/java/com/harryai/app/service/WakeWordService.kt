@@ -23,13 +23,16 @@ import com.harryai.app.R
 import java.util.Locale
 
 class WakeWordService : Service(), RecognitionListener {
+
     private val main = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var running = false
-    private var awakeUntil = 0L
-    private var readTarget: Incoming? = null
-    private var pendingReply: String? = null
+
+    private var awakeUntil = 0L                 // "Harry" ke baad command ka time
+    private var readTarget: Incoming? = null    // jo message padha, reply usi ko
+    private var pendingReply: String? = null    // confirm hone tak rukta hai
+
     private val listen = Runnable { startListening() }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -53,7 +56,9 @@ class WakeWordService : Service(), RecognitionListener {
             tts = TextToSpeech(this) { status ->
                 if (status == TextToSpeech.SUCCESS) tts?.language = Locale("hi", "IN")
             }.apply {
+                // Bolte waqt mic band, taaki Harry khud ko na sune
                 setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(id: String?) {}
                     override fun onDone(id: String?) = resume(300)
                     @Deprecated("Deprecated in Java")
                     override fun onError(id: String?) = resume(300)
@@ -63,6 +68,7 @@ class WakeWordService : Service(), RecognitionListener {
                 .also { it.setRecognitionListener(this) }
             resume(0)
         }
+        // Android 14+ background se mic service restart nahi karne deta
         return START_NOT_STICKY
     }
 
@@ -72,12 +78,12 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     private fun startListening() {
-        val speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         recognizer?.cancel()
-        recognizer?.startListening(speechIntent)
+        recognizer?.startListening(intent)
     }
 
     private fun say(text: String) {
@@ -107,6 +113,7 @@ class WakeWordService : Service(), RecognitionListener {
             return
         }
         awakeUntil = now + WINDOW_MS
+
         val replyMatch = REPLY.find(command)
         when {
             command.isBlank() -> say("Haan, boliye")
