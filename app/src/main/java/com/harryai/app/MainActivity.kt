@@ -201,7 +201,7 @@ private fun AssistantScreen(status: String, onBack: () -> Unit, onStart: () -> U
         Spacer(Modifier.height(8.dp))
         Text(status, color = Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(26.dp))
-        PrimaryButton("Activate voice setup", onStart)
+        HarryControls()
         Spacer(Modifier.weight(1f))
     }
 }
