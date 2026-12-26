@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.harryai.app.service.WakeWordService
@@ -34,7 +35,7 @@ fun HarryControls() {
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(androidx.compose.ui.unit.dp(10))) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Button(
             onClick = {
                 val requested = mutableListOf(Manifest.permission.RECORD_AUDIO)
